@@ -1,6 +1,6 @@
 import type { ChartConfiguration } from 'chart.js';
 import type { AppState } from '../app/state';
-import type { DashboardV1, PanelGroup, WindowData } from '../types/dashboard-v1';
+import type { DashboardV2, PanelGroup, WindowData } from '../types/dashboard-v2';
 import {
   barH,
   bucketLabels,
@@ -17,7 +17,7 @@ import {
   stackedComposition,
   type ValueFormatter,
 } from '../charts/builders';
-import type { FlagBreakdown } from '../types/dashboard-v1';
+import type { FlagBreakdown } from '../types/dashboard-v2';
 import type { ModalBuildOptions, ModalChartType, ModalControlsConfig } from './modalTypes';
 import {
   COLUMNAR_MODAL_TYPES,
@@ -110,7 +110,7 @@ export interface PanelDef {
   isAvailable?: (win: WindowData) => boolean;
   modal?: ModalControlsConfig;
   build: (
-    data: DashboardV1,
+    data: DashboardV2,
     win: WindowData,
     state: AppState,
     compact: boolean,
@@ -118,7 +118,7 @@ export interface PanelDef {
   ) => ChartConfiguration;
 }
 
-function rangeLabels(data: DashboardV1, key: string): string[] {
+function rangeLabels(data: DashboardV2, key: string): string[] {
   return data.range_definitions[key]?.buckets.map((b) => b.label) ?? [];
 }
 

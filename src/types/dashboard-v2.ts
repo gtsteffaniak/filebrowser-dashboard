@@ -56,18 +56,17 @@ export interface WindowPanels {
   countries: ColumnarBreakdown;
   os: ColumnarBreakdown;
   arch: ColumnarBreakdown;
-  /** Omitted in newer dashboard JSON (runtime panel removed). */
-  runtime?: ColumnarBreakdown;
-  /** Present once snapshots include `system.host_platform` (omitted in older dashboard JSON). */
+  /** Omitted when the builder has no host_platform data. */
   host_platform?: ColumnarBreakdown;
   auth: FlagBreakdown;
   integrations: FlagBreakdown;
   features: FlagBreakdown;
+  /** Patch-level versions over time. Not sliced per train (filtered on the client). */
   versions: {
     labels: string[];
     series: number[][]; // [versionIndex][bucketIndex]
   };
-  /** Minor-line rollup (v2.0.x stable); omitted in older dashboard JSON. */
+  /** Minor-line rollup (v2.0.x stable). Not sliced per train (filtered on the client). */
   version_trains_ts?: {
     labels: string[];
     keys?: string[];
@@ -75,7 +74,6 @@ export interface WindowPanels {
   };
   timeseries: {
     active_installations: number[];
-    /** Mean (AVG) and median (p50) per installation. Optional: absent in JSON built before the mean/median split. */
     mean_total_files?: number[];
     median_total_files?: number[];
     mean_total_dirs?: number[];
@@ -91,11 +89,23 @@ export interface WindowPanels {
     avg_sources_indexed?: number[];
     avg_main_db_bytes: number[];
     avg_index_db_bytes: number[];
+    /** Global channel mix; only present on the "All" slice (empty under a train filter). */
     stable_share_pct: number[];
     beta_share_pct: number[];
   };
   ranges: Record<string, number[]>;
   counts: Record<string, CountStat>;
+}
+
+/** Panels for one train (version key such as v2.1.x-beta), built from the same queries as "All". */
+export type SlicePanels = Omit<WindowPanels, 'versions' | 'version_trains_ts'>;
+
+export interface TrainSlice {
+  summary: {
+    unique_installations: number;
+    total_snapshots: number;
+  };
+  panels: SlicePanels;
 }
 
 export interface WindowData {
@@ -108,13 +118,16 @@ export interface WindowData {
     unique_installations: number;
     total_snapshots: number;
     most_common_version?: string;
+    /** "All" first, then the top trains that have a by_train slice. */
     version_trains: VersionTrain[];
   };
   panels: WindowPanels;
+  /** Keyed by train key (e.g. "v2.1.x-beta"). Only top trains are present. */
+  by_train: Record<string, TrainSlice>;
 }
 
-export interface DashboardV1 {
-  schema_version: 'dashboard-v1';
+export interface DashboardV2 {
+  schema_version: 'dashboard-v2';
   generated_at: string;
   data_through: string;
   app: string;

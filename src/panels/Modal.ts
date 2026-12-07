@@ -3,7 +3,7 @@ import { resetZoom } from 'chartjs-plugin-zoom';
 import { closeExpandDropdown, ExpandDropdown } from '../components/expandDropdown';
 import { ChartHost } from '../charts/ChartHost';
 import type { AppState } from '../app/state';
-import type { DashboardV1, WindowData } from '../types/dashboard-v1';
+import type { DashboardV2, WindowData } from '../types/dashboard-v2';
 import { getPanel } from './registry';
 import { formatDateRange } from '../utils/windowRange';
 import { t } from '../i18n';
@@ -20,7 +20,7 @@ export class PanelModal {
   private host: ChartHost | null = null;
   private modalEl: HTMLElement;
   private controlsEl: HTMLElement;
-  private context: { data: DashboardV1; win: WindowData; state: AppState } | null = null;
+  private context: { data: DashboardV2; win: WindowData; state: AppState } | null = null;
   private modalOpts: ModalBuildOptions = { ...DEFAULT_MODAL_OPTS };
   private resetZoomWrap: HTMLElement | null = null;
   private chartTypeDropdown: ExpandDropdown | null = null;
@@ -56,7 +56,7 @@ export class PanelModal {
     });
   }
 
-  open(panelId: string, data: DashboardV1, win: WindowData, state: AppState): void {
+  open(panelId: string, data: DashboardV2, win: WindowData, state: AppState): void {
     const def = getPanel(panelId);
     if (!def) return;
 

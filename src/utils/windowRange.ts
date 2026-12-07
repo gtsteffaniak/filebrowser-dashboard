@@ -1,4 +1,4 @@
-import type { WindowData, WindowKey } from '../types/dashboard-v1';
+import type { WindowData, WindowKey } from '../types/dashboard-v2';
 import { getLocaleTag, t } from '../i18n';
 
 const WINDOW_PRIMARY: Record<WindowKey, string> = {

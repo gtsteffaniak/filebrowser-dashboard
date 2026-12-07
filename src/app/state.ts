@@ -1,9 +1,9 @@
 import type { DashboardSection } from '../panels/sections';
-import type { DashboardV1, WindowKey } from '../types/dashboard-v1';
+import type { DashboardV2, WindowKey } from '../types/dashboard-v2';
 import type { Theme } from '../theme/theme';
 
 export interface AppState {
-  data: DashboardV1 | null;
+  data: DashboardV2 | null;
   window: WindowKey;
   theme: Theme;
   versionFilter: string;
