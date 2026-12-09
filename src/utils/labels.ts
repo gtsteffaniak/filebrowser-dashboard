@@ -1,4 +1,4 @@
-import type { ColumnarBreakdown } from '../types/dashboard-v1';
+import type { ColumnarBreakdown } from '../types/dashboard-v2';
 import { getLocaleTag, t } from '../i18n';
 
 /** User-facing OS name (Go reports `darwin` for macOS). */

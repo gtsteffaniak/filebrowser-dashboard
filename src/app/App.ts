@@ -4,7 +4,8 @@ import { PanelCard } from '../panels/PanelCard';
 import { PanelModal } from '../panels/Modal';
 import { PANELS, type PanelDef } from '../panels/registry';
 import { SECTION_ORDER, SECTION_TITLES, type DashboardSection } from '../panels/sections';
-import type { WindowKey } from '../types/dashboard-v1';
+import type { WindowKey } from '../types/dashboard-v2';
+import { viewWindow } from '../utils/viewWindow';
 import { createInitialState, type AppState } from './state';
 import { initTheme, toggleTheme } from '../theme/theme';
 import { filterVersionSeries, mostCommonVersion } from '../utils/versions';
@@ -55,7 +56,7 @@ export class App {
   async start(): Promise<void> {
     try {
       const data = await loadDashboard();
-      if (data.schema_version !== 'dashboard-v1') {
+      if (data.schema_version !== 'dashboard-v2') {
         throw new Error(`Unsupported schema: ${data.schema_version}`);
       }
       this.state.data = data;
@@ -86,7 +87,7 @@ export class App {
   /** Re-open the expanded panel (if any) so its title, labels and chart pick up the current state. */
   private reopenModal(): void {
     if (!this.state.expandedPanelId || !this.state.data) return;
-    const win = this.state.data.windows[this.state.window];
+    const win = viewWindow(this.state.data, this.state.window, this.state.versionFilter);
     this.modal.open(this.state.expandedPanelId, this.state.data, win, this.state);
   }
 
@@ -103,7 +104,7 @@ export class App {
   private renderSummary(): void {
     const data = this.state.data;
     if (!data) return;
-    const win = data.windows[this.state.window];
+    const win = viewWindow(data, this.state.window, this.state.versionFilter);
     const filter = this.state.versionFilter;
     const filtered = filter !== 'all';
 
@@ -136,7 +137,7 @@ export class App {
   private addCard(def: PanelDef): void {
     const data = this.state.data;
     if (!data) return;
-    const win = data.windows[this.state.window];
+    const win = viewWindow(data, this.state.window, this.state.versionFilter);
     if (def.isAvailable && !def.isAvailable(win)) return;
     const card = new PanelCard(def, (id) => {
       this.state.expandedPanelId = id;
@@ -180,7 +181,7 @@ export class App {
     for (const section of SECTION_ORDER) {
       const sectionPanels = PANELS.filter((p) => !p.hero && p.section === section);
       const available = sectionPanels.filter((p) => {
-        const win = data.windows[this.state.window];
+        const win = viewWindow(data, this.state.window, this.state.versionFilter);
         return !p.isAvailable || p.isAvailable(win);
       });
       if (!available.length) continue;

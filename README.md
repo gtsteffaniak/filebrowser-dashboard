@@ -34,14 +34,18 @@ Deploy `dist/` to `/var/www/dashboard/` on the proxy host.
 
 ## Data
 
-The app always loads `https://api.filebrowserquantum.com/v1/dashboard/latest.json`
+The app always loads `https://api.filebrowserquantum.com/v2/dashboard/latest.json`
 (`src/data/loadDashboard.ts`), which nginx proxies+caches from an IP-restricted S3
-bucket. Dated snapshots live at `.../v1/dashboard/<YYYY-MM-DD>.json` and the
-version list at `.../v1/dashboard/index.json`. The JSON is built weekly by the
+bucket. Dated snapshots live at `.../v2/dashboard/<YYYY-MM-DD>.json` and the
+version list at `.../v2/dashboard/index.json`. The JSON is built by the
 `dashboard-builder` Lambda in [infra-cloud](https://github.com/quantumx-apps/infra-cloud).
+Only `dashboard-v2` is supported; there is no v1 fallback.
+
+Each window has an "All" panel set plus `by_train` slices for the top version trains.
+The version dropdown switches between them (`src/utils/viewWindow.ts`).
 
 There is **no offline/fixture mode**: dev and preview require network access to
-the API. The document shape is defined by `src/types/dashboard-v1.ts`.
+the API. The document shape is defined by `src/types/dashboard-v2.ts`.
 
 ## Time windows
 

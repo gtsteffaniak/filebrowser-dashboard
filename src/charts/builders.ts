@@ -1,5 +1,5 @@
 import type { ChartConfiguration, ChartOptions } from 'chart.js';
-import type { ColumnarBreakdown, FlagBreakdown, WindowData } from '../types/dashboard-v1';
+import type { ColumnarBreakdown, FlagBreakdown, WindowData } from '../types/dashboard-v2';
 import type { FlagSpec } from '../utils/flags';
 import { matchesVersionTrain } from '../utils/versions';
 import {

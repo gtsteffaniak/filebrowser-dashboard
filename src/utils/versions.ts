@@ -1,4 +1,4 @@
-import type { WindowData } from '../types/dashboard-v1';
+import type { WindowData } from '../types/dashboard-v2';
 import { t } from '../i18n';
 
 const VERSION_TRAIN_RE = /^v?[0-9]+\.[0-9]+\.[0-9]+-(stable|beta)$/;

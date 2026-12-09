@@ -1,6 +1,6 @@
 import { ExpandDropdown, closeExpandDropdown } from '../components/expandDropdown';
 import type { AppState } from '../app/state';
-import type { WindowKey } from '../types/dashboard-v1';
+import type { WindowKey } from '../types/dashboard-v2';
 import { windowPrimaryLabel } from '../utils/windowRange';
 import { t } from '../i18n';
 
@@ -88,9 +88,6 @@ export class Navbar {
     });
 
     this.toolbarEl.appendChild(this.windowDropdown.el);
-    // TODO: Version filter doesn't work as expected yet. Hidden for now; re-enable (remove the
-    // display override) once the version filtering behaves correctly.
-    this.versionDropdown.el.style.display = 'none';
     this.toolbarEl.appendChild(this.versionDropdown.el);
     this.toolbarEl.appendChild(themeBtn);
   }

@@ -1,7 +1,7 @@
 import { ChartHost } from '../charts/ChartHost';
 import type { PanelDef } from './registry';
 import type { AppState } from '../app/state';
-import type { DashboardV1, WindowData } from '../types/dashboard-v1';
+import type { DashboardV2, WindowData } from '../types/dashboard-v2';
 import { t } from '../i18n';
 
 export class PanelCard {
@@ -29,7 +29,7 @@ export class PanelCard {
     this.el.querySelector('.panel-expand')!.addEventListener('click', () => onExpand(def.id));
   }
 
-  render(data: DashboardV1, win: WindowData, state: AppState): void {
+  render(data: DashboardV2, win: WindowData, state: AppState): void {
     const canvas = this.el.querySelector('canvas') as HTMLCanvasElement;
     if (!this.host) this.host = new ChartHost(canvas);
     const cfg = this.def.build(data, win, state, true);
