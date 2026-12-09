@@ -1,7 +1,5 @@
 import type { WindowData } from '../types/dashboard-v2';
-import { t } from '../i18n';
 
-const VERSION_TRAIN_RE = /^v?[0-9]+\.[0-9]+\.[0-9]+-(stable|beta)$/;
 const VERSION_TRAIN_KEY_RE = /^v?(\d+\.\d+)\.\d+-(stable|beta)$/;
 
 export interface VersionTrainsTimeseries {
@@ -10,16 +8,23 @@ export interface VersionTrainsTimeseries {
   series: number[][];
 }
 
-/** Minor-line train key (e.g. v2.0.x-beta), matching dashboard builder. */
-export function versionTrainKey(version: string): string {
+/**
+ * Minor-line train key (e.g. v2.0.x-beta), matching dashboard builder.
+ * Returns null for versions that are not part of a stable/beta train; those are excluded.
+ */
+export function versionTrainKey(version: string): string | null {
   const m = (version || '').match(VERSION_TRAIN_KEY_RE);
-  if (!m) return 'other';
+  if (!m) return null;
   return `v${m[1]}.x-${m[2]}`;
 }
 
 export function versionTrainLabel(trainKey: string): string {
-  if (trainKey === 'other') return t('Other');
   return trainKey.replace('.x-stable', '.x stable').replace('.x-beta', '.x beta');
+}
+
+/** Drop any "other" (non stable/beta) train from a list of train keys. */
+export function isListedVersionTrain(trainKey: string): boolean {
+  return trainKey !== 'other';
 }
 
 /** Roll patch-level version timeseries into minor-line trains (builder parity). */
@@ -35,6 +40,7 @@ export function rollupVersionTrainsTs(
 
   for (let i = 0; i < versions.labels.length; i++) {
     const train = versionTrainKey(versions.labels[i]);
+    if (!train) continue;
     const row = versions.series[i];
     const sum = row.reduce((a, b) => a + b, 0);
     totals.set(train, (totals.get(train) ?? 0) + sum);
@@ -60,14 +66,22 @@ export function rollupVersionTrainsTs(
 /** Prefer builder output; fall back to rollup from patch versions panel. */
 export function resolveVersionTrainsTs(win: WindowData): VersionTrainsTimeseries | null {
   const built = win.panels.version_trains_ts;
-  if (built?.labels?.length) return built;
+  if (built?.labels?.length) {
+    if (!built.keys) return built;
+    const keys = built.keys;
+    const idx = keys.map((_, i) => i).filter((i) => isListedVersionTrain(keys[i]));
+    return {
+      labels: idx.map((i) => built.labels[i]),
+      keys: idx.map((i) => keys[i]),
+      series: idx.map((i) => built.series[i]),
+    };
+  }
   return rollupVersionTrainsTs(win.panels.versions);
 }
 
 /** Match a version label against a train key like `v2.0.x-stable` or `all`. */
 export function matchesVersionTrain(version: string, trainKey: string): boolean {
   if (trainKey === 'all') return true;
-  if (trainKey === 'other') return !VERSION_TRAIN_RE.test(version);
 
   const channelMatch = trainKey.match(/^(.+)-(stable|beta)$/);
   if (!channelMatch) {

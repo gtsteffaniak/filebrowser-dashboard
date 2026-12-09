@@ -2,6 +2,7 @@ import { ExpandDropdown, closeExpandDropdown } from '../components/expandDropdow
 import type { AppState } from '../app/state';
 import type { WindowKey } from '../types/dashboard-v2';
 import { windowPrimaryLabel } from '../utils/windowRange';
+import { isListedVersionTrain } from '../utils/versions';
 import { t } from '../i18n';
 
 const WINDOW_KEYS: WindowKey[] = ['7d', '90d', '1y'];
@@ -133,7 +134,9 @@ export class Navbar {
     }));
     this.windowDropdown.setOptions(windowOptions, state.window);
 
-    const trains = state.data?.windows[state.window]?.summary.version_trains ?? [];
+    const trains = (state.data?.windows[state.window]?.summary.version_trains ?? []).filter((vt) =>
+      isListedVersionTrain(vt.key),
+    );
     const versionOptions = trains.map((t) => ({
       value: t.key,
       label: `${t.label} (${t.count})`,
